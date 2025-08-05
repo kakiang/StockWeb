@@ -2,7 +2,6 @@ package com.kakiang.StockWeb;
 
 import com.kakiang.StockWeb.entities.Category;
 import com.kakiang.StockWeb.entities.Product;
-import com.kakiang.StockWeb.entities.dto.ProductInputDto;
 import com.kakiang.StockWeb.repository.CategoryRepository;
 import com.kakiang.StockWeb.repository.ProductRepository;
 import com.kakiang.StockWeb.service.ProductService;
@@ -27,6 +26,7 @@ import java.math.BigDecimal;
 import java.util.*;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.shouldHaveThrown;
 
 @SpringBootTest(webEnvironment = SpringBootTest.WebEnvironment.RANDOM_PORT)
 @Testcontainers
@@ -95,7 +95,8 @@ public class ProductControllerTest {
         phone.setCategory(electronics);
         novel.setCategory(books);
 
-        productService.createProducts(List.of(laptop, phone, novel));
+        var all = productService.createProducts(List.of(laptop, phone, novel));
+        all.forEach(System.out::println);
     }
 
     @Test
@@ -148,7 +149,7 @@ public class ProductControllerTest {
     @Test
     void createProduct_ShouldReturnCreatedProduct() {
         var categoryId = categoryRepository.findAll().getFirst().getId();
-        var tablet = new ProductInputDto("TBO01", "Tablet", BigDecimal.valueOf(899.99), categoryId);
+        var tablet = new Product("TBO01", "Tablet", BigDecimal.valueOf(899.99), categoryId);
         ResponseEntity<Product> response = restTemplate.postForEntity("/api/products", tablet, Product.class);
         assertThat(response.getStatusCode()).isEqualTo(HttpStatus.CREATED);
         assertThat(response.getBody()).isNotNull();
@@ -159,38 +160,38 @@ public class ProductControllerTest {
     void createProduct_WithExistingCode_ShouldReturn409Conflict() {
         var code = productService.getAllProducts().getFirst().productCode();
         var categoryId = categoryRepository.findAll().getFirst().getId();
-        var tablet = new ProductInputDto(code, "Tablet", BigDecimal.valueOf(899.99), categoryId);
+        var tablet = new Product(code, "Tablet", BigDecimal.valueOf(899.99), categoryId);
         ResponseEntity<Object> response = restTemplate.postForEntity("/api/products", tablet, Object.class);
         assertThat(response.getStatusCode()).isEqualTo(HttpStatus.CONFLICT);
     }
 
     @Test
     void createProduct_WithInvalidCategoryId_ShouldReturnNotFound() {
-        var tablet = new ProductInputDto("TBO01", "Tablet", BigDecimal.valueOf(899.99), 999L);
+        var tablet = new Product("TBO01", "Tablet", BigDecimal.valueOf(899.99), 999L);
         ResponseEntity<Object> response = restTemplate.postForEntity("/api/products", tablet, Object.class);
         assertThat(response.getStatusCode()).isEqualTo(HttpStatus.NOT_FOUND);
     }
 
     @Test
     void updateProduct_WithValidIdAndData_ShouldReturnUpdatedProduct() {
-        var existingproduct = productService.getAllProducts().getFirst();
+        var existingProduct = productService.getAllProducts().getFirst();
         var categories = categoryRepository.findAll();
         Long categoryId = null;
 
         for (var category : categories) {
-            if (category.getId() != existingproduct.category().id()) {
+            if (!Objects.equals(category.getId(), existingProduct.category().id())) {
                 categoryId = category.getId();
             }
         }
-        ProductInputDto updatedDetails = new ProductInputDto(
-                "updated_code",
-                "updated_name",
-                BigDecimal.valueOf(999.99),
-                categoryId);
-        HttpEntity<ProductInputDto> request = new HttpEntity<>(updatedDetails);
+        Product updatedDetails = new Product()
+                .setProductCode("updated_code")
+                .setProductName("updated_name")
+                .setPrice(BigDecimal.valueOf(999.99))
+                .setCategory(new Category().setId(categoryId));
+        HttpEntity<Product> request = new HttpEntity<>(updatedDetails);
 
         ResponseEntity<Product> response = restTemplate.exchange(
-                "/api/products/" + existingproduct.id(),
+                "/api/products/" + existingProduct.id(),
                 HttpMethod.PUT,
                 request,
                 Product.class);
@@ -211,12 +212,12 @@ public class ProductControllerTest {
                 categoryId = category.getId();
             }
         }
-        ProductInputDto updatedDetails = new ProductInputDto(
+        Product updatedDetails = new Product(
                 "",
                 "",
                 BigDecimal.valueOf(999.99),
                 categoryId);
-        HttpEntity<ProductInputDto> request = new HttpEntity<>(updatedDetails);
+        HttpEntity<Product> request = new HttpEntity<>(updatedDetails);
 
         ResponseEntity<Product> response = restTemplate.exchange(
                 "/api/products/" + existingproduct.id(),
@@ -229,12 +230,12 @@ public class ProductControllerTest {
     @Test
     void updateProduct_WithInvalidCategoryId_ShouldReturnNotFound() {
         var existingProduct = productService.getAllProducts().getFirst();
-        ProductInputDto updatedDetails = new ProductInputDto(
+        Product updatedDetails = new Product(
                 "updated_code",
                 "updated_name",
                 BigDecimal.valueOf(999.99),
                 999L);
-        HttpEntity<ProductInputDto> request = new HttpEntity<>(updatedDetails);
+        HttpEntity<Product> request = new HttpEntity<>(updatedDetails);
         ResponseEntity<Product> response = restTemplate.exchange(
                 "/api/products/" + existingProduct.id(),
                 HttpMethod.PUT,

@@ -2,8 +2,8 @@ package com.kakiang.StockWeb.controller;
 
 import java.util.List;
 
+import com.kakiang.StockWeb.entities.Product;
 import com.kakiang.StockWeb.entities.dto.ProductDto;
-import com.kakiang.StockWeb.entities.dto.ProductInputDto;
 import com.kakiang.StockWeb.service.ProductService;
 import jakarta.validation.Valid;
 import org.springframework.http.HttpStatus;
@@ -38,14 +38,14 @@ public class ProductController {
 
     @PostMapping
     public ResponseEntity<ProductDto> createProduct(
-            @RequestBody @Valid ProductInputDto product) {
+            @RequestBody @Valid Product product) {
         return new ResponseEntity<>(
                 productService.createProduct(product),
                 HttpStatus.CREATED);
     }
 
     @PutMapping("/{id}")
-    public ResponseEntity<ProductDto> updateProduct(@PathVariable Long id, @RequestBody @Valid ProductInputDto productDetails) {
+    public ResponseEntity<ProductDto> updateProduct(@PathVariable Long id, @RequestBody @Valid Product productDetails) {
         return new ResponseEntity<>(
                 productService.updateProduct(id, productDetails),
                 HttpStatus.OK);

@@ -3,7 +3,6 @@ package com.kakiang.StockWeb.service;
 import com.kakiang.StockWeb.entities.Category;
 import com.kakiang.StockWeb.entities.Product;
 import com.kakiang.StockWeb.entities.dto.ProductDto;
-import com.kakiang.StockWeb.entities.dto.ProductInputDto;
 import com.kakiang.StockWeb.exceptions.DuplicateResourceException;
 import com.kakiang.StockWeb.exceptions.ResourceNotFoundException;
 import com.kakiang.StockWeb.repository.CategoryRepository;
@@ -41,17 +40,13 @@ public class ProductService {
     }
 
     @Transactional
-    public ProductDto createProduct(ProductInputDto productInputDto) {
-        if (productRepository.existsByProductCode(productInputDto.productCode())) {
-            throw new DuplicateResourceException("Product", "product_code", productInputDto.productCode());
+    public ProductDto createProduct(Product product) {
+        if (productRepository.existsByProductCode(product.getProductCode())) {
+            throw new DuplicateResourceException("Product", "product_code", product.getProductCode());
         }
-        var category = categoryRepository.findById(productInputDto.categoryId())
-                .orElseThrow(() -> new ResourceNotFoundException("Category", "id", productInputDto.categoryId()));
-        var product = new Product();
-        product.setProductCode(productInputDto.productCode())
-                .setProductName(productInputDto.productName())
-                .setPrice(productInputDto.price())
-                .setCategory(category);
+        var category = categoryRepository.findById(product.getCategory().getId())
+                .orElseThrow(() -> new ResourceNotFoundException("Category", "id", product.getCategory().getId()));
+        product.setCategory(category);
         var newProduct = productRepository.save(product);
         return new ProductDto(newProduct);
     }
@@ -65,16 +60,16 @@ public class ProductService {
     }
 
     @Transactional
-    public ProductDto updateProduct(Long id, ProductInputDto productDetails) {
+    public ProductDto updateProduct(Long id, Product productDetails) {
         Product existingProduct = productRepository.findById(id)
                 .orElseThrow(() -> new ResourceNotFoundException("product", "id", id));
 
-        Category newCategory = categoryRepository.findById(productDetails.categoryId())
-                .orElseThrow(() -> new ResourceNotFoundException("Category", "id", productDetails.categoryId()));
+        Category newCategory = categoryRepository.findById(productDetails.getCategory().getId())
+                .orElseThrow(() -> new ResourceNotFoundException("Category", "id", productDetails.getCategory().getId()));
 
-        existingProduct.setProductCode(productDetails.productCode());
-        existingProduct.setProductName(productDetails.productName());
-        existingProduct.setPrice(productDetails.price());
+        existingProduct.setProductCode(productDetails.getProductCode());
+        existingProduct.setProductName(productDetails.getProductName());
+        existingProduct.setPrice(productDetails.getPrice());
         existingProduct.setCategory(newCategory);
 
         var updatedProduct = productRepository.save(existingProduct);

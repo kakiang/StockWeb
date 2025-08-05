@@ -13,13 +13,6 @@ import java.util.Optional;
 
 @Repository
 public interface ProductRepository extends JpaRepository<Product, Long> {
-
     boolean existsByProductCode(String productCode);
-
-    @Query("SELECT DISTINCT p FROM Product p JOIN FETCH p.category WHERE p.category.id = :id")
     List<Product> findAllByCategory_Id(@Param("id")  Long categoryId);
-
-    @Modifying
-    @Query("DELETE FROM Product p WHERE p.id = :id")
-    void deleteByProductId(@Param("id") Long id);
 }

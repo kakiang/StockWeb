@@ -70,9 +70,9 @@ public class CategoryControllerTest {
     void setUp() {
         categoryService.deleteCategories();
         Category testCategory = new Category("TEST", "Test Category");
-        testCategoryId = categoryService.createCategory(testCategory).getId();
+        testCategoryId = categoryService.createCategory(testCategory).id();
         Category secondCategory = new Category("SECOND", "Second Category");
-        secondCategoryId = categoryService.createCategory(secondCategory).getId();
+        secondCategoryId = categoryService.createCategory(secondCategory).id();
     }
 
     @Test

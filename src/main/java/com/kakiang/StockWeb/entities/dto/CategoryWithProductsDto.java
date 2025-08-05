@@ -5,7 +5,6 @@ import com.kakiang.StockWeb.entities.Category;
 import com.kakiang.StockWeb.entities.Product;
 
 import java.math.BigDecimal;
-import java.util.List;
 import java.util.Set;
 import java.util.stream.Collectors;
 
