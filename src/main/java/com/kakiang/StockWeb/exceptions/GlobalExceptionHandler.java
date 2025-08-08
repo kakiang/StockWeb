@@ -2,15 +2,9 @@ package com.kakiang.StockWeb.exceptions;
 
 import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.http.HttpStatus;
-import org.springframework.http.ResponseEntity;
-import org.springframework.validation.FieldError;
-import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.ResponseStatus;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
-
-import java.util.HashMap;
-import java.util.Map;
 
 @RestControllerAdvice
 public class GlobalExceptionHandler {
@@ -27,24 +21,28 @@ public class GlobalExceptionHandler {
         return new ErrorResponse(HttpStatus.CONFLICT.value(), ex.getMessage());
     }
 
-    @ExceptionHandler(MethodArgumentNotValidException.class)
-    @ResponseStatus(HttpStatus.BAD_REQUEST)
-    public ErrorResponse handleValidationExceptions(MethodArgumentNotValidException ex) {
-        Map<String, String> errors = new HashMap<>();
-        ex.getBindingResult().getAllErrors().forEach(error -> {
-            String fieldName = ((FieldError) error).getField();
-            String errorMessage = error.getDefaultMessage();
-            errors.put(fieldName, errorMessage);
-        });
-        return new ErrorResponse(HttpStatus.BAD_REQUEST.value(), "Validation error", errors);
+    @ExceptionHandler(AssociatedRecordsExistException.class)
+    @ResponseStatus(HttpStatus.CONFLICT)
+    public ErrorResponse handleAssociatedRecordsExistException(AssociatedRecordsExistException ex) {
+        return new ErrorResponse(HttpStatus.CONFLICT.value(), ex.getMessage());
     }
 
     @ExceptionHandler(DataIntegrityViolationException.class)
     @ResponseStatus(HttpStatus.CONFLICT)
     public ErrorResponse handleDataIntegrityViolationException(DataIntegrityViolationException ex) {
-        Map<String, String> errorResponse = new HashMap<>();
-        errorResponse.put("error", "Data Integrity Violation");
-        errorResponse.put("message", ex.getMessage());
-        return new ErrorResponse(HttpStatus.CONFLICT.value(), ex.getMessage(), errorResponse);
+        String errorMessage = "Une erreur d'intégrité des données s'est produite. Veuillez vérifier vos données";
+
+        if (ex.getMessage() != null && ex.getMessage().contains("duplicate key")) {
+            errorMessage = "Un enregistrement avec ce code existe déjà.";
+        } else if (ex.getMessage() != null && ex.getMessage().contains("foreign key")) {
+            if (ex.getMessage().toLowerCase().contains("delete") ||
+                    ex.getMessage().toLowerCase().contains("violates foreign key constraint")) {
+                errorMessage = "Impossible de supprimer cet enregistrement car il a des enregistrements associés. Supprimez d'abord les enregistrements associés.";
+            } else {
+                errorMessage = "Identifiant non valide. L'enregistrement associé n'existe pas.";
+            }
+        }
+
+        return new ErrorResponse(HttpStatus.CONFLICT.value(), errorMessage);
     }
 }

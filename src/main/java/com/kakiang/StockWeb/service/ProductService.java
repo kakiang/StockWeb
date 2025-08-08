@@ -42,7 +42,7 @@ public class ProductService {
     @Transactional
     public ProductDto createProduct(Product product) {
         if (productRepository.existsByProductCode(product.getProductCode())) {
-            throw new DuplicateResourceException("Product", "product_code", product.getProductCode());
+            throw new DuplicateResourceException("Produit", "Code Produit", product.getProductCode());
         }
         var category = categoryRepository.findById(product.getCategory().getId())
                 .orElseThrow(() -> new ResourceNotFoundException("Category", "id", product.getCategory().getId()));

@@ -39,7 +39,10 @@ public class Category implements Serializable {
     @JsonProperty("category_name")
     private String categoryName;
 
-    @OneToMany(mappedBy = "category", fetch = FetchType.LAZY, cascade = CascadeType.ALL, orphanRemoval = true)
+    @OneToMany(mappedBy = "category",
+            fetch = FetchType.LAZY,
+            cascade = CascadeType.ALL,
+            orphanRemoval = true)
     @JsonManagedReference
     private Set<Product> products = new HashSet<>();
 

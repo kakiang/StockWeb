@@ -3,6 +3,7 @@ package com.kakiang.StockWeb.service;
 import com.kakiang.StockWeb.entities.Category;
 import com.kakiang.StockWeb.entities.dto.CategoryDto;
 import com.kakiang.StockWeb.entities.dto.CategoryWithProductsDto;
+import com.kakiang.StockWeb.exceptions.AssociatedRecordsExistException;
 import com.kakiang.StockWeb.exceptions.ResourceNotFoundException;
 import com.kakiang.StockWeb.repository.CategoryRepository;
 import jakarta.transaction.Transactional;
@@ -29,7 +30,7 @@ public class CategoryService {
     }
 
     public CategoryDto getCategoryById(Long id) {
-        var category= categoryRepository.findById(id)
+        var category = categoryRepository.findById(id)
                 .orElseThrow(() -> new ResourceNotFoundException("Category", "id", id));
         return new CategoryDto(category);
     }
@@ -57,7 +58,7 @@ public class CategoryService {
 
     @Transactional
     public CategoryDto updateCategory(Long id, Category categoryDetails) {
-        var category= categoryRepository.findById(id)
+        var category = categoryRepository.findById(id)
                 .orElseThrow(() -> new ResourceNotFoundException("category", "id", id));
         category.setCategoryCode(categoryDetails.getCategoryCode());
         category.setCategoryName(categoryDetails.getCategoryName());
@@ -71,7 +72,7 @@ public class CategoryService {
         var cat = categoryRepository.findById(id).orElseThrow(
                 () -> new ResourceNotFoundException("Category", "id", id));
         if (!cat.getProducts().isEmpty()) {
-            throw new DataIntegrityViolationException("Cannot delete category with associated products.");
+            throw new AssociatedRecordsExistException("Impossible de supprimer cet enregistrement car il a des produits associés. Supprimez d'abord les produits associés.");
         }
         categoryRepository.deleteById(id);
     }
