@@ -12,9 +12,15 @@ import org.springframework.stereotype.Component;
 @Component
 public class DataSeeder implements CommandLineRunner {
 
-    @Autowired private UserRepository userRepo;
-    @Autowired private RoleRepository roleRepo;
-    @Autowired private PasswordEncoder encoder;
+    private final UserRepository userRepo;
+    private final RoleRepository roleRepo;
+    private final PasswordEncoder encoder;
+
+    public DataSeeder(UserRepository userRepo, RoleRepository roleRepo, PasswordEncoder encoder) {
+        this.userRepo = userRepo;
+        this.roleRepo = roleRepo;
+        this.encoder = encoder;
+    }
 
     @Override
     public void run(String... args) {
@@ -32,6 +38,12 @@ public class DataSeeder implements CommandLineRunner {
 
         if (userRepo.findByUsername("user").isEmpty()) {
             User user = new User("user", encoder.encode("user123"));
+            user.getRoles().add(userRole);
+            userRepo.save(user);
+        }
+
+        if (userRepo.findByUsername("john").isEmpty()) {
+            User user = new User("john", encoder.encode("john123"));
             user.getRoles().add(userRole);
             userRepo.save(user);
         }

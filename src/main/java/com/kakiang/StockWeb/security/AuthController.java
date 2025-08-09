@@ -31,9 +31,9 @@ public class AuthController {
     @PostMapping("/login")
     public ResponseEntity<?> login(@RequestBody LoginRequest request) {
         try {
-            Authentication authentication = authManager.authenticate(
-                    new UsernamePasswordAuthenticationToken(request.username(), request.password())
-            );
+//            Authentication authentication = authManager.authenticate(
+//                    new UsernamePasswordAuthenticationToken(request.username(), request.password())
+//            );
 
             UserDetails userDetails = userDetailsService.loadUserByUsername(request.username());
             String token = jwtUtil.generateToken(userDetails);
@@ -43,7 +43,7 @@ public class AuthController {
 
             return ResponseEntity.ok(new LoginResponse(token, request.username(), roles));
         } catch (AuthenticationException e) {
-            return ResponseEntity.status(HttpStatus.UNAUTHORIZED).body("Username ou password invalide");
+            return ResponseEntity.status(HttpStatus.UNAUTHORIZED).body("Nom d'utilisateur ou mot de passe invalide");
         }
     }
 }
